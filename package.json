@@ -1,0 +1,27 @@
+{
+  "name": "mitchleung-skills",
+  "version": "1.0.0",
+  "description": "A personal collection of agent skills - small, reusable instruction packs for coding agents.",
+  "keywords": [
+    "agent",
+    "ai",
+    "wordpress",
+    "astro",
+    "webdev"
+  ],
+  "homepage": "https://github.com/mitchleung/skills#readme",
+  "bugs": {
+    "url": "https://github.com/mitchleung/skills/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mitchleung/skills.git"
+  },
+  "license": "MIT",
+  "author": "Mitch Leung",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
