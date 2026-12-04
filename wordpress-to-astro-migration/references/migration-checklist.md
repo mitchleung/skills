@@ -43,6 +43,7 @@ Ask which deployment target the user wants; adapter determines what server featu
 - [ ] **Comments**: migrate as data only, import into external system, or omit.
 - [ ] **Attachments/uploads**: rewrite URLs to local `/uploads/` or keep remote/CDN.
 - [ ] **Body handling**: preserve original WordPress HTML verbatim, or transform shortcodes/embeds/galleries.
+- [ ] **Rendering path**: for Astro content collections, render with `entry.rendered?.html` (or `render(entry)`), not raw `body`. This supports preserved HTML bodies and Markdown-authored posts.
 - [ ] **Folder organization**: organize posts by `YYYY/MM` (default), `YYYY`, or flat. Ensure Astro content glob uses `**/*.md` and routes use frontmatter `slug` so URLs stay stable.
 
 ## 5. Protected / hidden content

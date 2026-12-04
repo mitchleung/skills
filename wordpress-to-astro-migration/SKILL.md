@@ -46,7 +46,8 @@ Do not assume an adapter or password model. Pick defaults only after the user co
 
 4. **Wire routes and content rendering**
    - Create/adjust `src/content.config.ts`, post/page routes, index/archive/tag/category/rss/sitemap as needed.
-   - Preserve original body HTML initially (`set:html` or rendered Markdown body) unless the user asked for conversion.
+   - Preserve original body HTML initially unless the user asked for conversion.
+   - When rendering content collection entries, prefer `entry.rendered?.html` (or Astro `render(entry)`) over raw `body`. This keeps migrated HTML bodies working and also renders Markdown-authored posts correctly. Avoid injecting raw `body` with `set:html` unless the project intentionally supports raw HTML only.
    - Rewrite old WordPress internal URLs/uploads paths deliberately; keep a mapping/report.
 
 5. **Handle protected content and server features**
