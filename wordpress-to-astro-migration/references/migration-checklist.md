@@ -39,6 +39,7 @@ Ask which deployment target the user wants; adapter determines what server featu
 - [ ] **Post types**: posts, pages, custom types.
 - [ ] **Statuses**: publish only, include drafts, include private.
 - [ ] **Metadata**: title, slug, date, modified, excerpt, author, categories, tags, featured image, comments, SEO.
+- [ ] **Taxonomy pages**: create `/tag/` and `/category/` index pages and `/tag/[slug]/`, `/category/[slug]/` detail pages when those taxonomies are used; exclude unlisted/protected posts.
 - [ ] **Comments**: migrate as data only, import into external system, or omit.
 - [ ] **Attachments/uploads**: rewrite URLs to local `/uploads/` or keep remote/CDN.
 - [ ] **Body handling**: preserve original WordPress HTML verbatim, or transform shortcodes/embeds/galleries.
@@ -47,7 +48,7 @@ Ask which deployment target the user wants; adapter determines what server featu
 ## 5. Protected / hidden content
 
 - [ ] **No protected content**: normal public posts only.
-- [ ] **Unlisted**: accessible by direct URL but excluded from lists/search/RSS/sitemap/tag counts; `noindex`.
+- [ ] **Unlisted**: accessible by direct URL but excluded from lists/search/RSS/sitemap/tag/category counts; `noindex`.
 - [ ] **Password-protected**: requires server-side gate. Do not ship protected body in static HTML/client JS.
 - [ ] **Password model**: per-post env var name (e.g. `password: ENV_VAR_PASS_X`), shared secret, or real auth provider.
 - [ ] **UX**: password form, unlock cookie/session duration, error states, noindex behavior.
@@ -69,7 +70,7 @@ For each server feature, record: route/path, runtime, env vars, adapter compatib
 
 ## 7. Verification
 
-- [ ] `manifest.json` counts match expectations; spot-check hashes/content.
+- [ ] `manifest.json` validation passes (no missing files, no content-hash mismatches); spot-check counts/content.
 - [ ] Non-ASCII slugs/URLs resolve correctly.
 - [ ] Old internal links/uploads rewritten as intended.
 - [ ] RSS/sitemap exclude unlisted/protected content as required.

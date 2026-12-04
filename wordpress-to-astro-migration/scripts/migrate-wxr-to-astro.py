@@ -377,6 +377,55 @@ const { post } = Astro.props;
 """
 
 
+
+def _read_exported_body(path: Path, fmt: str) -> str:
+    text = path.read_text(encoding="utf-8")
+    if fmt == "json-html":
+        return text
+    # md: strip frontmatter
+    if text.startswith("---\n"):
+        parts = text.split("\n---\n", 1)
+        if len(parts) == 2:
+            body = parts[1]
+            # write_md writes frontmatter + "\n" + body
+            if body.startswith("\n"):
+                body = body[1:]
+            return body
+    return text
+
+
+def validate_exports(out: Path, exported: list, fmt: str) -> dict:
+    missing = []
+    hash_mismatches = []
+    checked = 0
+    for rec in exported:
+        rel = rec["output"]
+        out_path = out / rel
+        if fmt == "json-html":
+            # manifest points to .json; body is in .html
+            body_path = out_path.with_suffix(".html")
+        else:
+            body_path = out_path
+        if not body_path.exists():
+            missing.append(rel)
+            continue
+        body = _read_exported_body(body_path, fmt)
+        actual_hash = sha256_text(body)
+        expected_hash = rec.get("content_sha256", "")
+        if actual_hash != expected_hash:
+            hash_mismatches.append({
+                "output": rel,
+                "expected_content_sha256": expected_hash,
+                "actual_content_sha256": actual_hash,
+                "actual_bytes": len(body.encode("utf-8")),
+            })
+        checked += 1
+    return {
+        "checked": checked,
+        "missing_files": missing,
+        "hash_mismatches": hash_mismatches,
+        "ok": len(missing) == 0 and len(hash_mismatches) == 0,
+    }
 def main():
     args = parse_args()
     input_path = Path(args.input)
@@ -458,6 +507,8 @@ def main():
     (out / "attachments.json").write_text(json.dumps(attachments, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "comments.json").write_text(json.dumps(comments_by_post, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    validation = validate_exports(out, exported, args.format)
+
     manifest = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "input": str(input_path),
@@ -472,6 +523,7 @@ def main():
             "posts_exported": sum(1 for r in exported if r["post_type"] == "post"),
             "pages_exported": sum(1 for r in exported if r["post_type"] == "page"),
         },
+        "validation": validation,
         "exported": exported,
         "skipped": skipped,
     }
@@ -482,6 +534,7 @@ def main():
     (astro_dir / "content.config.ts").write_text(CONTENT_CONFIG_TS, encoding="utf-8")
     (astro_dir / "[slug].astro.example").write_text(POST_PAGE_ASTRO, encoding="utf-8")
 
+    v = manifest["validation"]
     report = [
         "# WXR → Astro migration report", "",
         f"- Generated: {manifest['generated_at']}",
@@ -496,10 +549,25 @@ def main():
         f"- Posts exported: {manifest['counts']['posts_exported']}",
         f"- Pages exported: {manifest['counts']['pages_exported']}",
         f"- Skipped: {manifest['counts']['skipped']}", "",
+        "## Validation", "",
+        f"- Status: {'PASS' if v['ok'] else 'FAIL'}",
+        f"- Files checked: {v['checked']}",
+        f"- Missing files: {len(v['missing_files'])}",
+        f"- Content hash mismatches: {len(v['hash_mismatches'])}",
+    ]
+    if v["missing_files"]:
+        report += ["", "### Missing files", ""]
+        report += [f"- `{m}`" for m in v["missing_files"]]
+    if v["hash_mismatches"]:
+        report += ["", "### Hash mismatches", ""]
+        for m in v["hash_mismatches"]:
+            report.append(f"- `{m['output']}` expected `{m['expected_content_sha256']}` got `{m['actual_content_sha256']}`")
+    report += [
+        "",
         "## Integrity", "",
         "- `manifest.json` has per-item `content_sha256` and `content_bytes`.",
         "- Original HTML is preserved verbatim in Markdown body / .html sidecar.",
-        "- Verify by comparing counts against WordPress admin and spot-checking hashes/content.",
+        "- Post-export validation re-reads output files and compares body hashes against manifest.",
         "",
         "## Encoding note",
         "",
@@ -512,6 +580,7 @@ def main():
     print(f"  posts: {manifest['counts']['posts_exported']}")
     print(f"  pages: {manifest['counts']['pages_exported']}")
     print(f"  skipped: {len(skipped)}")
+    print(f"Validation: {'PASS' if v['ok'] else 'FAIL'} ({v['checked']} checked, {len(v['missing_files'])} missing, {len(v['hash_mismatches'])} mismatches)")
     print(f"Manifest: {out / 'manifest.json'}")
 
 

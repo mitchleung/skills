@@ -14,7 +14,7 @@ Ask the user to confirm the migration shape before making changes. Use `referenc
 - **Source data**: WXR XML export path; whether media/uploads are available locally or need download; WordPress site URL/base for rewriting old links.
 - **Target**: existing Astro project path or new scaffold; Astro version preference if any.
 - **Deployment/adapter**: pure static, Vercel, Netlify, Cloudflare, Node, or other. Adapter choice affects server features.
-- **Content scope**: posts/pages/custom post types; drafts/private; comments; attachments; URL structure (`/posts/[slug]/`, date-based, preserve old paths).
+- **Content scope**: posts/pages/custom post types; drafts/private; comments; attachments; URL structure (`/posts/[slug]/`, date-based, preserve old paths); tag/category index and detail pages.
 - **Protected content**: public only, unlisted/hidden, or password-protected. If password-protected, confirm server-side gating is required (static HTML must not contain protected body).
 - **Server-side features**: contact forms, search, comments, auth, newsletter, preview mode, image optimization, redirects. Identify anything needing `prerender = false`, endpoints, or actions.
 - **Content cleanup**: keep WordPress HTML as-is, or convert/clean embeds, galleries, shortcodes, internal URLs, and uploads paths.
@@ -37,7 +37,7 @@ Do not assume an adapter or password model. Pick defaults only after the user co
      ```
    - Useful flags: `--post-types post,page`, `--include-drafts`, `--include-private`, `--no-decode-slugs`, `--group-by year-month|year|none`.
    - Default post layout is `posts/YYYY/MM/<slug>.md` (year/month folders by frontmatter date). Use `--group-by none` for flat output.
-   - Review `manifest.json`, `report.md`, `attachments.json`, and `comments.json`. Treat `manifest.json` as a migration artifact/report, not a runtime-generated file.
+   - Review `manifest.json`, `report.md`, `attachments.json`, and `comments.json`. Check the validation summary (PASS/FAIL, missing files, content-hash mismatches). Treat `manifest.json` as a migration artifact/report, not a runtime-generated file.
 
 3. **Scaffold or adapt Astro**
    - If new project, scaffold Astro and install needed integrations (sitemap, adapter, Tailwind, etc.) based on the confirmed deployment target.
@@ -45,7 +45,7 @@ Do not assume an adapter or password model. Pick defaults only after the user co
    - Use the exported `astro/content.config.ts` example as a starting point; extend schema for project needs (`visibility`, `password`, etc.).
 
 4. **Wire routes and content rendering**
-   - Create/adjust `src/content.config.ts`, post/page routes, index/archive/tag/rss/sitemap as needed.
+   - Create/adjust `src/content.config.ts`, post/page routes, index/archive/tag/category/rss/sitemap as needed.
    - Preserve original body HTML initially (`set:html` or rendered Markdown body) unless the user asked for conversion.
    - Rewrite old WordPress internal URLs/uploads paths deliberately; keep a mapping/report.
 
@@ -56,7 +56,7 @@ Do not assume an adapter or password model. Pick defaults only after the user co
 
 6. **Verify**
    - Build the Astro project. If dual-deploy is requested, verify with both adapter targets.
-   - Spot-check counts against `manifest.json`, sample slugs (especially non-ASCII), internal links, uploads, embeds/galleries, and protected-post behavior.
+   - Spot-check counts against `manifest.json`, confirm validation passed, sample slugs (especially non-ASCII), internal links, uploads, embeds/galleries, and protected-post behavior.
    - Report what was migrated, what was intentionally skipped, and what needs manual follow-up.
 
 ## Resources
